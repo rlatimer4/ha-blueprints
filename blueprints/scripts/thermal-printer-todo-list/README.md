@@ -35,12 +35,12 @@
 
 ### Basic Usage
 ```yaml
-service: script.print_my_todo_list
+action: script.print_my_todo_list
 ```
 
 ### With Custom Parameters
 ```yaml
-service: script.print_my_todo_list
+action: script.print_my_todo_list
 data:
   todo_entity: "todo.grocery_list"
   include_completed: true
@@ -57,7 +57,7 @@ automation:
         from: "home"
         to: "not_home"
     action:
-      - service: script.print_my_todo_list
+      - action: script.print_my_todo_list
         data:
           todo_entity: "todo.shopping_list"
 ```
@@ -112,7 +112,7 @@ name: "Print Shopping List"
 icon: mdi:printer-outline
 tap_action:
   action: call-service
-  service: script.print_my_todo_list
+  action: script.print_my_todo_list
 ```
 
 ### Advanced Mushroom Card
@@ -133,7 +133,7 @@ icon_color: >
   {% else %}red{% endif %}
 tap_action:
   action: call-service
-  service: script.print_my_todo_list
+  action: script.print_my_todo_list
   service_data:
     todo_entity: "todo.shopping_list"
 ```
@@ -148,7 +148,7 @@ automation:
       - platform: conversation
         command: "Print my [shopping list|todo list|tasks]"
     action:
-      - service: script.print_my_todo_list
+      - action: script.print_my_todo_list
         data:
           todo_entity: >
             {% if 'shopping' in trigger.text %}
@@ -173,7 +173,7 @@ automation:
    - Check the entity ID in Developer Tools
 
 3. **Nothing prints**
-   - Test thermal printer with: `service: esphome.DEVICE_test_print`
+   - Test thermal printer with: `action: esphome.DEVICE_test_print`
    - Check paper and power supply
    - Verify printer is awake
 
@@ -186,10 +186,10 @@ automation:
 
 ```yaml
 # Test printer connectivity
-service: esphome.thermal_printer_wake_printer
+action: esphome.thermal_printer_wake_printer
 
 # Test basic printing
-service: esphome.thermal_printer_print_text
+action: esphome.thermal_printer_print_text
 data:
   message: "Blueprint Test"
   text_size: "M"
