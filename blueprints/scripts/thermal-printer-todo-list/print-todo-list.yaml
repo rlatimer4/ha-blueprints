@@ -136,19 +136,13 @@ sequence:
         {% else %}[X]{% endif %}
 
   # Log the start of printing
-  - service: system_log.write
+  - action: system_log.write
     data:
       message: "TODO Printer: Starting print job for {{ list_name }}"
       level: info
 
-  # Wake printer to ensure it's ready
-  #- service: "esphome.{{ printer_device }}_wake_printer"
-    
-  #- delay:
-  #    milliseconds: 500
-
   # Get TODO items using the service call
-  - service: todo.get_items
+  - action: todo.get_items
     target:
       entity_id: "{{ final_todo_entity }}"
     response_variable: todo_response
@@ -175,7 +169,7 @@ sequence:
           - condition: template
             value_template: "{{ header_style == 'decorated' }}"
         sequence:
-          - service: "esphome.{{ printer_device }}_print_text"
+          - action: "esphome.{{ printer_device }}_print_text"
             data:
               message: "╔═══════════════════════════════╗"
               text_size: "S"
@@ -184,7 +178,7 @@ sequence:
               underline: false
               inverse: false
                 
-          - service: "esphome.{{ printer_device }}_print_text"
+          - action: "esphome.{{ printer_device }}_print_text"
             data:
               message: "║  {{ list_name | upper | center(29) }}  ║"
               text_size: "S"
@@ -193,7 +187,7 @@ sequence:
               underline: false
               inverse: false
               
-          - service: "esphome.{{ printer_device }}_print_text"
+          - action: "esphome.{{ printer_device }}_print_text"
             data:
               message: "╚═══════════════════════════════╝"
               text_size: "S"
@@ -206,7 +200,7 @@ sequence:
           - condition: template
             value_template: "{{ header_style == 'minimal' }}"
         sequence:
-          - service: "esphome.{{ printer_device }}_print_text"
+          - action: "esphome.{{ printer_device }}_print_text"
             data:
               message: "{{ list_name | upper }}"
               text_size: "M"
@@ -217,7 +211,7 @@ sequence:
         
     default:
       # Simple header style
-      - service: "esphome.{{ printer_device }}_print_text"
+      - action: "esphome.{{ printer_device }}_print_text"
         data:
           message: "{{ list_name | upper }}"
           text_size: "M"
@@ -226,7 +220,7 @@ sequence:
           underline: false
           inverse: false  
           
-      - service: "esphome.{{ printer_device }}_print_text"
+      - action: "esphome.{{ printer_device }}_print_text"
         data:
           message: "================================"
           text_size: "S"
@@ -240,7 +234,7 @@ sequence:
       - condition: template
         value_template: "{{ final_add_date }}"
     then:
-      - service: "esphome.{{ printer_device }}_print_text"
+      - action: "esphome.{{ printer_device }}_print_text"
         data:
           message: "{{ current_date }}"
           text_size: "S"
@@ -250,12 +244,12 @@ sequence:
           inverse: false
           
   # Add spacing after header
-  - service: "esphome.{{ printer_device }}_feed_paper"
+  - action: "esphome.{{ printer_device }}_feed_paper"
     data:
       lines: 1
       
   # Log item count
-  - service: system_log.write
+  - action: system_log.write
     data:
       message: "TODO Printer: Printing {{ filtered_items | length }} items"
       level: info
@@ -272,7 +266,7 @@ sequence:
             is_completed: "{{ item.status == 'completed' }}"
                 
         # Print item with appropriate formatting
-        - service: "esphome.{{ printer_device }}_print_text"
+        - action: "esphome.{{ printer_device }}_print_text"
           data:
             message: "{{ item_text }}"
             text_size: "{{ text_size }}"
@@ -286,7 +280,7 @@ sequence:
             milliseconds: 800
 
   # Print footer section
-  - service: "esphome.{{ printer_device }}_feed_paper"
+  - action: "esphome.{{ printer_device }}_feed_paper"
     data:
       lines: 1
 
@@ -295,7 +289,7 @@ sequence:
       - condition: template
         value_template: "{{ header_style != 'minimal' }}"
     then:
-      - service: "esphome.{{ printer_device }}_print_text"
+      - action: "esphome.{{ printer_device }}_print_text"
         data:
           message: "================================"
           text_size: "S"
@@ -305,7 +299,7 @@ sequence:
           inverse: false   
           
   # Print summary line
-  - service: "esphome.{{ printer_device }}_print_text"
+  - action: "esphome.{{ printer_device }}_print_text"
     data:
       message: >
         {{ filtered_items | length }} item{% if filtered_items | length != 1 %}s{% endif %}
@@ -317,7 +311,7 @@ sequence:
       inverse: false
 
   # Print timestamp
-  - service: "esphome.{{ printer_device }}_print_text"
+  - action: "esphome.{{ printer_device }}_print_text"
     data:
       message: "{{ current_date }}"
       text_size: "S"
@@ -327,12 +321,12 @@ sequence:
       inverse: false
       
   # Final paper feed
-  - service: "esphome.{{ printer_device }}_feed_paper"
+  - action: "esphome.{{ printer_device }}_feed_paper"
     data:
       lines: 3
 
   # Log completion
-  - service: system_log.write
+  - action: system_log.write
     data:
       message: "TODO Printer: Print job completed successfully"
       level: info
