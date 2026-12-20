@@ -1,9 +1,11 @@
 blueprint:
   name: NWS Severe Weather Google Broadcast (Standalone)
   description: >
-    Broadcasts NWS weather alerts using the Google Assistant SDK directly from the NWS Alerts sensor.
-    No template sensors required. Respects quiet hours, ignores quiet hours for Extreme alerts, 
-    reads only the headlines, and has a built-in cooldown.
+    Broadcasts NWS weather alerts to Google Assistant speakers and to the
+    phones of whoever is home (script.broadcast_message_if_home), using the
+    NWS Alerts sensor. No template sensors required. Respects quiet hours,
+    ignores quiet hours for Extreme alerts, reads only the headlines, and
+    has a built-in cooldown.
   domain: automation
   input:
     nws_alerts_sensor:
@@ -41,7 +43,7 @@ blueprint:
     cooldown_minutes:
       name: Cooldown (Minutes)
       description: Minimum timeout to wait before allowing another broadcast to fire.
-      default: 10
+      default: 3
       selector:
         number:
           min: 0
@@ -69,6 +71,15 @@ variables:
       {% endfor %}
     {% endif %}
     {{ ns.level | int(0) }}
+  # Headlines shared by both broadcast legs
+  spoken_headlines: >
+    {% set alerts = state_attr(alerts_sensor, 'Alerts') %}
+    {% if alerts %}
+      {% set headlines = alerts | map(attribute='Headline') | unique | list %}
+      National Weather Service Alert. {{ headlines | join('. ') }}
+    {% else %}
+      National Weather Service has issued an alert.
+    {% endif %}
 
 trigger:
   # Trigger whenever the actual list of alerts changes
@@ -80,7 +91,7 @@ condition:
   # 1. Check if the newly calculated severity is above your threshold
   - condition: template
     value_template: "{{ max_severity > (threshold | int) }}"
-  
+
   # 2. Check time restrictions (Active hours OR Extreme severity)
   - condition: or
     conditions:
@@ -94,15 +105,17 @@ action:
   - action: notify.google_assistant_sdk
     data:
       target: "{{ targets_str.split(',') | map('trim') | list }}"
-      message: >
-        {% set alerts = state_attr(alerts_sensor, 'Alerts') %}
-        {% if alerts %}
-          {% set headlines = alerts | map(attribute='Headline') | unique | list %}
-          National Weather Service Alert. {{ headlines | join('. ') | capitalize }}
-        {% else %}
-          National Weather Service has issued an alert.
-        {% endif %}
-  
+      message: "{{ spoken_headlines | trim }}"
+
+  # Phone leg: speaks to the phones of whoever is home (presence-gated,
+  # call-suppressed inside script.broadcast_message_if_home)
+  - action: script.turn_on
+    target:
+      entity_id: script.broadcast_message_if_home
+    data:
+      variables:
+        message: "{{ spoken_headlines | trim }}"
+
   # Prevent spam by halting further execution until the delay finishes
   - delay:
       minutes: !input cooldown_minutes
